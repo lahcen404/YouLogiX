@@ -5,6 +5,10 @@ from app.core.exceptions import AppException
 from app.core.exception_handlers import app_exception_handler
 from app.core.exceptions import NotFoundException
 
+from app.core.logging import setup_logging
+
+
+setup_logging()
 
 app = FastAPI(
     title="YouLogiX API",
