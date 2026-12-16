@@ -1,11 +1,25 @@
 
 from fastapi import FastAPI
 
+from app.core.exceptions import AppException
+from app.core.exception_handlers import app_exception_handler
+from app.core.exceptions import NotFoundException
+
+
 app = FastAPI(
     title="YouLogiX API",
     description="Parcel Delivery Management System API",
     version="1.0.0",
 )
+
+app.add_exception_handler(
+    AppException,
+    app_exception_handler,
+)
+
+@app.get("/test-error")
+def test_error():
+    raise NotFoundException("Parcel not found")
 
 
 @app.get("/")
