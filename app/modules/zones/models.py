@@ -23,5 +23,11 @@ class Zone(Base):
     nom: Mapped[str] = mapped_column(String(100), nullable=False)
     code_postal: Mapped[str] = mapped_column(String(10), nullable=False)
 
-    livreurs: Mapped[list[Livreur]] = relationship(back_populates="zone")
-    colis: Mapped[list[Colis]] = relationship(back_populates="zone")
+    livreurs: Mapped[list[Livreur]] = relationship(
+        back_populates="zone",
+        passive_deletes=True,
+    )
+    colis: Mapped[list[Colis]] = relationship(
+        back_populates="zone",
+        passive_deletes=True,
+    )
