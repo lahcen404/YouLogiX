@@ -25,4 +25,7 @@ class Client(Base):
     telephone: Mapped[str] = mapped_column(String(20), nullable=False)
     adresse: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    colis: Mapped[list[Colis]] = relationship(back_populates="client_expediteur")
+    colis: Mapped[list[Colis]] = relationship(
+        back_populates="client_expediteur",
+        passive_deletes=True,
+    )

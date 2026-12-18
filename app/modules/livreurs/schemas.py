@@ -6,21 +6,21 @@ from pydantic import BaseModel, ConfigDict, Field
 class LivreurCreate(BaseModel):
     """Data required to create a driver."""
 
-    nom: str = Field(max_length=100)
-    prenom: str = Field(max_length=100)
-    telephone: str = Field(max_length=20)
-    vehicule: str = Field(max_length=100)
-    zone_assignee_id: int | None = None
+    nom: str = Field(min_length=1, max_length=100)
+    prenom: str = Field(min_length=1, max_length=100)
+    telephone: str = Field(min_length=1, max_length=20)
+    vehicule: str = Field(min_length=1, max_length=100)
+    zone_assignee_id: int | None = Field(default=None, gt=0)
 
 
 class LivreurUpdate(BaseModel):
     """Data allowed when updating a driver."""
 
-    nom: str | None = Field(default=None, max_length=100)
-    prenom: str | None = Field(default=None, max_length=100)
-    telephone: str | None = Field(default=None, max_length=20)
-    vehicule: str | None = Field(default=None, max_length=100)
-    zone_assignee_id: int | None = None
+    nom: str | None = Field(default=None, min_length=1, max_length=100)
+    prenom: str | None = Field(default=None, min_length=1, max_length=100)
+    telephone: str | None = Field(default=None, min_length=1, max_length=20)
+    vehicule: str | None = Field(default=None, min_length=1, max_length=100)
+    zone_assignee_id: int | None = Field(default=None, gt=0)
 
 
 class LivreurResponse(BaseModel):

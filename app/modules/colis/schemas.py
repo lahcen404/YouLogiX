@@ -10,33 +10,33 @@ from app.utils.enums import ParcelStatus, Priority
 class ColisCreate(BaseModel):
     """Data required to create a parcel."""
 
-    description: str
-    poids: Decimal = Field(max_digits=10, decimal_places=2)
-    statut: ParcelStatus = ParcelStatus.CREATED
+    description: str = Field(min_length=1)
+    poids: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     priorite: Priority = Priority.NORMAL
-    ville_destination: str = Field(max_length=100)
-    id_livreur: int | None = None
-    id_client_expediteur: int
-    id_destinataire: int
-    id_zone: int
+    ville_destination: str = Field(min_length=1, max_length=100)
+    id_livreur: int | None = Field(default=None, gt=0)
+    id_client_expediteur: int = Field(gt=0)
+    id_destinataire: int = Field(gt=0)
+    id_zone: int = Field(gt=0)
 
 
 class ColisUpdate(BaseModel):
     """Data allowed when updating a parcel."""
 
-    description: str | None = None
+    description: str | None = Field(default=None, min_length=1)
     poids: Decimal | None = Field(
         default=None,
+        gt=0,
         max_digits=10,
         decimal_places=2,
     )
     statut: ParcelStatus | None = None
     priorite: Priority | None = None
-    ville_destination: str | None = Field(default=None, max_length=100)
-    id_livreur: int | None = None
-    id_client_expediteur: int | None = None
-    id_destinataire: int | None = None
-    id_zone: int | None = None
+    ville_destination: str | None = Field(default=None, min_length=1, max_length=100)
+    id_livreur: int | None = Field(default=None, gt=0)
+    id_client_expediteur: int | None = Field(default=None, gt=0)
+    id_destinataire: int | None = Field(default=None, gt=0)
+    id_zone: int | None = Field(default=None, gt=0)
 
 
 class ColisResponse(BaseModel):

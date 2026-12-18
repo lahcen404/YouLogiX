@@ -31,7 +31,11 @@ class Livreur(Base):
     )
 
     zone: Mapped[Zone | None] = relationship(back_populates="livreurs")
-    colis: Mapped[list[Colis]] = relationship(back_populates="livreur")
+    colis: Mapped[list[Colis]] = relationship(
+        back_populates="livreur",
+        passive_deletes=True,
+    )
     historique_statuts: Mapped[list[HistoriqueStatut]] = relationship(
-        back_populates="livreur"
+        back_populates="livreur",
+        passive_deletes=True,
     )

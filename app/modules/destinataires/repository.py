@@ -1,27 +1,24 @@
 """Database access for recipients."""
 
-from collections.abc import Mapping
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.modules.colis.models import Colis
 from app.modules.destinataires.models import Destinataire
 
 
 class DestinataireRepository:
-    """Perform database operations for recipients."""
+    """Run database queries for recipients."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
 
     def create(self, destinataire: Destinataire) -> Destinataire:
-        """Add a recipient and flush to populate generated fields."""
         self.db.add(destinataire)
         self.db.flush()
         return destinataire
 
     def get_by_id(self, destinataire_id: int) -> Destinataire | None:
-        """Return a recipient by primary key, or None if it does not exist."""
         return self.db.scalar(
             select(Destinataire).where(Destinataire.id == destinataire_id)
         )
@@ -30,37 +27,42 @@ class DestinataireRepository:
         self,
         skip: int = 0,
         limit: int = 100,
+        sort_by: str = "id",
+        sort_order: str = "asc",
     ) -> list[Destinataire]:
-        """Return recipients with offset-based pagination."""
-        statement = select(Destinataire).offset(skip).limit(limit)
+        sort_columns = {
+            "id": Destinataire.id,
+            "nom": Destinataire.nom,
+            "prenom": Destinataire.prenom,
+        }
+        column = sort_columns.get(sort_by)
+        if column is None:
+            raise ValueError("Unknown recipient sort field")
+
+        statement = select(Destinataire)
+        if sort_order == "desc":
+            statement = statement.order_by(column.desc())
+        elif sort_order == "asc":
+            statement = statement.order_by(column.asc())
+        else:
+            raise ValueError("sort_order must be 'asc' or 'desc'")
+
+        statement = statement.offset(skip).limit(limit)
         return list(self.db.scalars(statement).all())
 
-    def update(
-        self,
-        destinataire_id: int,
-        updates: Mapping[str, object],
-    ) -> Destinataire | None:
-        """Update mapped recipient columns and return None if not found."""
-        destinataire = self.get_by_id(destinataire_id)
-        if destinataire is None:
-            return None
-
-        for field, value in updates.items():
-            if field == "id" or field not in Destinataire.__table__.columns:
-                raise ValueError(
-                    f"{field!r} is not an updatable Destinataire column"
-                )
-            setattr(destinataire, field, value)
-
+    def update(self, destinataire: Destinataire) -> Destinataire:
+        self.db.add(destinataire)
         self.db.flush()
         return destinataire
 
-    def delete(self, destinataire_id: int) -> Destinataire | None:
-        """Delete and return a recipient, or None if it does not exist."""
-        destinataire = self.get_by_id(destinataire_id)
-        if destinataire is None:
-            return None
-
+    def delete(self, destinataire: Destinataire) -> None:
         self.db.delete(destinataire)
         self.db.flush()
-        return destinataire
+
+    def has_parcels(self, destinataire_id: int) -> bool:
+        statement = (
+            select(Colis.id)
+            .where(Colis.id_destinataire == destinataire_id)
+            .limit(1)
+        )
+        return self.db.scalar(statement) is not None
