@@ -111,4 +111,4 @@ The route tests use fake data and are intended to use an isolated in-memory data
 
 ## Chatbot status
 
-The `LLM_API_URL` setting is present as a configuration placeholder. The chatbot endpoint and vLLM integration are not implemented yet.
+The `LLM_API_URL` setting is present as a configuration placeholder.
