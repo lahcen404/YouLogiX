@@ -1,3 +1,6 @@
+from tests.fixtures import api_client
+
+
 def test_app_pages_and_openapi(api_client):
     assert api_client.get("/").status_code == 200
     assert api_client.get("/health").status_code == 200
