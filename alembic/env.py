@@ -12,6 +12,7 @@ from app.modules.clients.models import Client
 from app.modules.destinataires.models import Destinataire
 from app.modules.livreurs.models import Livreur
 from app.modules.zones.models import Zone
+from app.modules.utilisateurs.models import Utilisateur
 from app.modules.colis.models import Colis
 from app.modules.historique.models import HistoriqueStatut
 
