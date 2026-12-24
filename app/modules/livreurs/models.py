@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from app.modules.colis.models import Colis
     from app.modules.historique.models import HistoriqueStatut
     from app.modules.zones.models import Zone
+    from app.modules.utilisateurs import Utilisateur
 
 
 class Livreur(Base):
@@ -25,10 +26,20 @@ class Livreur(Base):
     prenom: Mapped[str] = mapped_column(String(100), nullable=False)
     telephone: Mapped[str] = mapped_column(String(20), nullable=False)
     vehicule: Mapped[str] = mapped_column(String(100), nullable=False)
+
     zone_assignee_id: Mapped[int | None] = mapped_column(
         ForeignKey("zones.id"),
         nullable=True,
     )
+
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("utilisateurs.id", ondelete="SET NULL"),
+        unique=True,
+        nullable=True
+    )
+
+
+    utilisateur: Mapped["Utilisateur | None"] = relationship(back_populates="livreur")
 
     zone: Mapped[Zone | None] = relationship(back_populates="livreurs")
     colis: Mapped[list[Colis]] = relationship(
