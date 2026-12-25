@@ -33,6 +33,7 @@ class ColisRepository:
         city: str | None = None,
         priority: Priority | None = None,
         livreur_id: int | None = None,
+        client_id: int | None = None,
     ) -> list[Colis]:
         sort_columns = {
             "id": Colis.id,
@@ -58,6 +59,10 @@ class ColisRepository:
             statement = statement.where(Colis.priorite == priority)
         if livreur_id is not None:
             statement = statement.where(Colis.id_livreur == livreur_id)
+        if client_id is not None:
+            statement = statement.where(
+                Colis.id_client_expediteur == client_id
+            )
 
         if sort_order == "desc":
             statement = statement.order_by(column.desc())

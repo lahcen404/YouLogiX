@@ -22,6 +22,9 @@ class LivreurRepository:
     def get_by_id(self, livreur_id: int) -> Livreur | None:
         return self.db.scalar(select(Livreur).where(Livreur.id == livreur_id))
 
+    def get_by_user_id(self, user_id: int) -> Livreur | None:
+        return self.db.scalar(select(Livreur).where(Livreur.user_id == user_id))
+
     def get_by_zone_id(
         self,
         zone_id: int,

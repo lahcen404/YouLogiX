@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Path, status
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import get_db
+from app.core.dependencies import get_db, require_roles
 from app.core.pagination import PaginationParams
 from app.modules.destinataires.repository import DestinataireRepository
 from app.modules.destinataires.schemas import (
@@ -10,8 +10,13 @@ from app.modules.destinataires.schemas import (
     DestinataireUpdate,
 )
 from app.modules.destinataires.service import DestinataireService
+from app.utils.enums.user_role import UserRole
 
-router = APIRouter(prefix="/destinataires", tags=["Destinataires"])
+router = APIRouter(
+    prefix="/destinataires",
+    tags=["Destinataires"],
+    dependencies=[Depends(require_roles(UserRole.MANAGER))],
+)
 
 
 def get_destinataire_service(

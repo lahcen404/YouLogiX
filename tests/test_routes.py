@@ -1,3 +1,6 @@
+from tests.fixtures import api_client
+
+
 def test_app_pages_and_openapi(api_client):
     assert api_client.get("/").status_code == 200
     assert api_client.get("/health").status_code == 200
@@ -22,10 +25,16 @@ def test_app_pages_and_openapi(api_client):
         "/zones/{zone_id}": {"get", "patch", "delete"},
         "/colis": {"get", "post"},
         "/colis/{colis_id}": {"get", "patch", "delete"},
+        "/public/colis/{colis_id}/statut": {"get"},
         "/historique": {"get"},
         "/historique/by-colis/{colis_id}": {"get"},
         "/historique/by-livreur/{livreur_id}": {"get"},
         "/historique/{historique_id}": {"get"},
+        "/auth/register": {"post"},
+        "/auth/login": {"post"},
+        "/auth/me": {"get"},
+        "/auth/drivers": {"post"},
+        "/auth/drivers/{driver_id}/active": {"patch"},
     }
 
     for path, methods in expected_methods.items():
@@ -62,6 +71,7 @@ def test_client_routes(api_client):
         f"/clients/{client_id}",
         json={"nom": "Updated"},
     ).status_code == 200
+    assert api_client.patch(f"/clients/{client_id}", json={}).status_code == 200
     assert api_client.patch(
         f"/clients/{client_id}",
         json={"nom": None},
@@ -95,6 +105,10 @@ def test_recipient_zone_and_driver_routes(api_client):
         f"/destinataires/{recipient_id}",
         json={"adresse": "Updated address"},
     ).status_code == 200
+    assert api_client.patch(
+        f"/destinataires/{recipient_id}",
+        json={},
+    ).status_code == 200
     spare_recipient = api_client.post(
         "/destinataires",
         json={**recipient_data, "email": "recipient.spare@example.test"},
@@ -114,6 +128,7 @@ def test_recipient_zone_and_driver_routes(api_client):
         f"/zones/{zone_id}",
         json={"nom": "Central updated"},
     ).status_code == 200
+    assert api_client.patch(f"/zones/{zone_id}", json={}).status_code == 200
     spare_zone = api_client.post(
         "/zones",
         json={"nom": "Unused", "code_postal": "20000"},
@@ -137,6 +152,7 @@ def test_recipient_zone_and_driver_routes(api_client):
         f"/livreurs/{driver_id}",
         json={"telephone": "0600000004"},
     ).status_code == 200
+    assert api_client.patch(f"/livreurs/{driver_id}", json={}).status_code == 200
     spare_driver = api_client.post(
         "/livreurs",
         json={
