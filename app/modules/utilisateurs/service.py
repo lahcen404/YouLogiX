@@ -6,13 +6,16 @@ import logging
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app.core.exceptions import ConflictException
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password, create_access_token
 from app.modules.clients.models import Client
 from app.modules.clients.repository import ClientRepository
 from app.modules.utilisateurs.models import Utilisateur
 from app.modules.utilisateurs.repository import UtilisateurRepository
 from app.modules.utilisateurs.schemas import SenderRegisterRequest, UtilisateurResponse
 from app.utils.enums.user_role import UserRole
+
+from app.core.exceptions import UnauthorizedException
+from app.modules.utilisateurs.schemas import TokenResponse, LoginRequest
 
 logger = logging.getLogger(__name__)
 
@@ -74,3 +77,22 @@ class UtilisateurService:
         logger.info("Sender registered: user_id=%s", user.id)
 
         return UtilisateurResponse.model_validate(user)
+
+
+
+    def authenticate_user(self, credentials: LoginRequest) -> TokenResponse:
+        user = self.user_repository.get_by_email(credentials.email)
+
+        if (
+            user is None
+            or not user.is_active
+            or not verify_password(credentials.password, user.hashed_password)
+        ):
+            raise UnauthorizedException()
+
+        access_token = create_access_token(
+            user_id=user.id,
+            role=user.role.value,
+        )
+
+        return TokenResponse(access_token=access_token)

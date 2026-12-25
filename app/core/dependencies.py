@@ -2,7 +2,6 @@
 from collections.abc import Generator
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from sqlalchemy.orm import Session
 
@@ -15,8 +14,9 @@ from app.utils.enums.user_role import UserRole
 from app.modules.clients.repository import ClientRepository
 from app.modules.utilisateurs.service import UtilisateurService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
+bearer_scheme = HTTPBearer()
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -32,7 +32,7 @@ def get_chatbot_service() -> ChatbotService:
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> Utilisateur:
     credentials_exception = HTTPException(
@@ -42,7 +42,7 @@ def get_current_user(
     )
 
     try:
-        payload = decode_access_token(token)
+        payload = decode_access_token(credentials.credentials)
         user_id = payload.get("sub")
 
         if user_id is None:
