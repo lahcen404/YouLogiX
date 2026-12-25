@@ -24,6 +24,9 @@ class ClientRepository:
     def get_by_email(self, email: str) -> Client | None:
         return self.db.scalar(select(Client).where(Client.email == email))
 
+    def get_by_user_id(self, user_id: int) -> Client | None:
+        return self.db.scalar(select(Client).where(Client.user_id == user_id))
+
     def get_all(
         self,
         skip: int = 0,

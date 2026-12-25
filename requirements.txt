@@ -7,5 +7,6 @@ pydantic-settings
 alembic
 httpx
 pytest
+pytest-cov
 pwdlib[argon2]
 python-jose[cryptography]

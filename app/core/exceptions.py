@@ -44,3 +44,10 @@ class UnauthorizedException(AppException):
 
     def __init__(self, message: str = "Invalid email or password"):
         super().__init__(message, status_code=401)
+
+
+class ForbiddenException(AppException):
+    """Raised when an authenticated user cannot access a resource."""
+
+    def __init__(self, message: str = "You do not have permission to access this resource"):
+        super().__init__(message, status_code=403)

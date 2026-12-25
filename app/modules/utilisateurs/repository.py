@@ -25,3 +25,8 @@ class UtilisateurRepository:
     def get_by_email(self, email: str) -> Utilisateur | None:
         statement = select(Utilisateur).where(Utilisateur.email == email)
         return self.db.scalar(statement)
+
+    def update(self, utilisateur: Utilisateur) -> Utilisateur:
+        self.db.add(utilisateur)
+        self.db.flush()
+        return utilisateur

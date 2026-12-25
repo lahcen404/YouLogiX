@@ -19,6 +19,18 @@ class SenderRegisterRequest(BaseModel):
     adresse: str = Field(min_length=1, max_length=255)
 
 
+class DriverAccountCreate(BaseModel):
+    """Data required for a manager to create a driver account."""
+
+    nom: str = Field(min_length=1, max_length=100)
+    prenom: str = Field(min_length=1, max_length=100)
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    telephone: str = Field(min_length=1, max_length=20)
+    vehicule: str = Field(min_length=1, max_length=100)
+    zone_assignee_id: int | None = Field(default=None, gt=0)
+
+
 class LoginRequest(BaseModel):
     """Credentials required for login."""
 
@@ -43,3 +55,15 @@ class UtilisateurResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class DriverAccountResponse(UtilisateurResponse):
+    """Driver account information with its associated driver profile ID."""
+
+    livreur_id: int
+
+
+class UserActiveUpdate(BaseModel):
+    """Data for activating or deactivating a user account."""
+
+    is_active: bool

@@ -1,13 +1,18 @@
 from fastapi import APIRouter, Depends, Path, status
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import get_db
+from app.core.dependencies import get_db, require_roles
 from app.core.pagination import PaginationParams
 from app.modules.clients.repository import ClientRepository
 from app.modules.clients.schemas import ClientCreate, ClientResponse, ClientUpdate
 from app.modules.clients.service import ClientService
+from app.utils.enums.user_role import UserRole
 
-router = APIRouter(prefix="/clients", tags=["Clients"])
+router = APIRouter(
+    prefix="/clients",
+    tags=["Clients"],
+    dependencies=[Depends(require_roles(UserRole.MANAGER))],
+)
 
 
 def get_client_service(db: Session = Depends(get_db)) -> ClientService:

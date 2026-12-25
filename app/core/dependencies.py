@@ -4,6 +4,7 @@ from collections.abc import Generator
 from fastapi import Depends, HTTPException, status
 from jose import JWTError
 from sqlalchemy.orm import Session
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.database import SessionLocal
 from app.core.security import decode_access_token
@@ -13,10 +14,9 @@ from app.modules.utilisateurs.repository import UtilisateurRepository
 from app.utils.enums.user_role import UserRole
 from app.modules.clients.repository import ClientRepository
 from app.modules.utilisateurs.service import UtilisateurService
+from app.modules.livreurs.repository import LivreurRepository
 
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-
-bearer_scheme = HTTPBearer()
+bearer_scheme = HTTPBearer(auto_error=False)
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -32,7 +32,7 @@ def get_chatbot_service() -> ChatbotService:
 
 
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> Utilisateur:
     credentials_exception = HTTPException(
@@ -40,6 +40,9 @@ def get_current_user(
         detail="Invalid or expired authentication token",
         headers={"WWW-Authenticate": "Bearer"},
     )
+
+    if credentials is None:
+        raise credentials_exception
 
     try:
         payload = decode_access_token(credentials.credentials)
@@ -49,6 +52,8 @@ def get_current_user(
             raise credentials_exception
 
         user_id = int(user_id)
+        if user_id <= 0:
+            raise credentials_exception
 
     except (JWTError, ValueError, TypeError):
         raise credentials_exception
@@ -86,8 +91,10 @@ def get_utilisateur_service(
 ) -> UtilisateurService:
     user_repository = UtilisateurRepository(db)
     client_repository = ClientRepository(db)
+    livreur_repository = LivreurRepository(db)
 
     return UtilisateurService(
         user_repository=user_repository,
         client_repository=client_repository,
+        livreur_repository=livreur_repository,
     )
