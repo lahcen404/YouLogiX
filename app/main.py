@@ -12,6 +12,7 @@ from app.modules.historique.router import router as historique_router
 from app.modules.livreurs.router import router as livreurs_router
 from app.modules.zones.router import router as zones_router
 from app.modules.chatbot.router import router as chatbot_router
+from app.modules.utilisateurs.router import router as auth_router
 
 setup_logging()
 
@@ -33,6 +34,7 @@ app.include_router(zones_router)
 app.include_router(colis_router)
 app.include_router(historique_router)
 app.include_router(chatbot_router)
+app.include_router(auth_router)
 
 
 @app.get("/test-error")
