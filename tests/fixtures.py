@@ -6,7 +6,10 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.database import Base
 from app.core.dependencies import get_db
+from app.core.security import create_access_token
 from app.main import app
+from app.modules.utilisateurs.models import Utilisateur
+from app.utils.enums.user_role import UserRole
 
 
 def create_parcel_setup(api_client):
@@ -88,6 +91,17 @@ def api_client():
 
     Base.metadata.create_all(engine)
 
+    with Session(engine) as db:
+        manager = Utilisateur(
+            email="manager@example.test",
+            hashed_password="unused-test-password-hash",
+            role=UserRole.MANAGER,
+            is_active=True,
+        )
+        db.add(manager)
+        db.commit()
+        manager_token = create_access_token(manager.id, manager.role.value)
+
     def override_get_db():
         with Session(engine, expire_on_commit=False) as db:
             yield db
@@ -96,7 +110,10 @@ def api_client():
     app.dependency_overrides[get_db] = override_get_db
 
     try:
-        with TestClient(app) as test_client:
+        with TestClient(
+            app,
+            headers={"Authorization": f"Bearer {manager_token}"},
+        ) as test_client:
             yield test_client
     finally:
         if previous_override is None:

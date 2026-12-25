@@ -11,7 +11,7 @@ from app.core.database import Base
 
 if TYPE_CHECKING:
     from app.modules.colis.models import Colis
-    from app.modules.utilisateurs import Utilisateur
+    from app.modules.utilisateurs.models import Utilisateur
 
 
 class Client(Base):

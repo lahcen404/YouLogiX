@@ -1,5 +1,6 @@
 """Pydantic schemas for parcels."""
 
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,7 +16,7 @@ class ColisCreate(BaseModel):
     priorite: Priority = Priority.NORMAL
     ville_destination: str = Field(min_length=1, max_length=100)
     id_livreur: int | None = Field(default=None, gt=0)
-    id_client_expediteur: int = Field(gt=0)
+    id_client_expediteur: int | None = Field(default=None, gt=0)
     id_destinataire: int = Field(gt=0)
     id_zone: int = Field(gt=0)
 
@@ -54,3 +55,11 @@ class ColisResponse(BaseModel):
     id_zone: int
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PublicColisStatusResponse(BaseModel):
+    """Minimal parcel tracking information available without authentication."""
+
+    statut: ParcelStatus
+    last_status_update: datetime | None
+    ville_destination: str
